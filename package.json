@@ -1,0 +1,38 @@
+{
+  "name": "iminify-image-optimizer",
+  "private": true,
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "build": "wp-scripts build settings=./src/settings/index.js notice=./src/notice.js media=./src/media/index.js media-grid=./src/media/grid.js bulk=./src/bulk/index.js folders=./src/folders/index.js audit=./src/audit/index.js --output-path=assets/build",
+    "start": "wp-scripts start settings=./src/settings/index.js notice=./src/notice.js media=./src/media/index.js media-grid=./src/media/grid.js bulk=./src/bulk/index.js folders=./src/folders/index.js audit=./src/audit/index.js --output-path=assets/build",
+    "lint:js": "wp-scripts lint-js src",
+    "env": "wp-env",
+    "env:test": "wp-env --config=.wp-env.test.json",
+    "test:integration": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/iminify-image-optimizer vendor/bin/phpunit -c phpunit.integration.xml.dist",
+    "test:integration:multisite": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/iminify-image-optimizer env WP_MULTISITE=1 vendor/bin/phpunit -c phpunit.integration.xml.dist",
+    "env:e2e": "wp-env --config=.wp-env.e2e.json",
+    "env:multisite": "wp-env --config=.wp-env.multisite.json",
+    "test:e2e": "playwright test"
+  },
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.0",
+    "@wordpress/env": "^12.1.0",
+    "@wordpress/scripts": "^37.1.0"
+  },
+  "overrides": {
+    "isomorphic-git": "^1.38.6",
+    "serialize-javascript": "^7.1.3",
+    "qs": "^6.16.2",
+    "express": "^4.22.3",
+    "rimraf": {
+      "glob": "^14.0.2"
+    },
+    "minimatch@>=7.0.0 <11.0.1": "^11.0.1",
+    "js-yaml@>=5.0.0 <5.4.1": "^5.4.1",
+    "katex": "^0.18.2",
+    "smol-toml": "^1.9.0"
+  }
+}

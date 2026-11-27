@@ -1,0 +1,1005 @@
+/**
+ * The parts every screen is built from: buttons, status chips, labels, icons,
+ * callouts, the inline confirm, the shell command with its Copy button, the
+ * spinner, and the motion. Every class and animation carries the plugin's
+ * prefix, and the parts read the tokens of the root they sit in.
+ *
+ * Direction is written with logical properties alone; the right-to-left copy
+ * the build makes leaves them as they are.
+ */
+
+@keyframes iminify-enter {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes iminify-pulse {
+	0%,
+	100% {
+		box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent);
+	}
+
+	60% {
+		box-shadow: 0 0 0 5px transparent;
+	}
+}
+
+@keyframes iminify-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes iminify-shimmer {
+	from {
+		background-position: 100% 0;
+	}
+
+	to {
+		background-position: 0 0;
+	}
+}
+
+.iminify-icon {
+	width: 16px;
+	height: 16px;
+	flex: none;
+	stroke: currentColor;
+	fill: none;
+	stroke-width: 1.9;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	vertical-align: middle;
+}
+
+.iminify-num {
+	font-variant-numeric: tabular-nums;
+}
+
+.iminify-label {
+	font-size: 11px;
+	font-weight: 650;
+	line-height: 1.4;
+	text-transform: uppercase;
+	letter-spacing: var(--iminify-track-wide, 0.07em);
+	color: var(--iminify-z500);
+}
+
+.iminify-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	min-height: 40px;
+	margin: 0;
+	padding: 0 16px;
+	border: 0;
+	border-radius: var(--iminify-radius-control);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.25;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+	transition:
+		background-color var(--iminify-fast),
+		box-shadow var(--iminify-fast),
+		color var(--iminify-fast),
+		transform 0.08s;
+
+	&:active:not(:disabled) {
+		transform: translateY(1px);
+	}
+
+	&:focus {
+		outline: 2px solid transparent;
+	}
+
+	&:focus-visible {
+		box-shadow: var(--iminify-ring-focus);
+	}
+
+	&:disabled {
+		background: var(--iminify-z100);
+		color: var(--iminify-z400);
+		box-shadow: none;
+		cursor: default;
+	}
+}
+
+.iminify-btn--primary {
+	background: var(--iminify-s700);
+	color: #fff;
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 14%),
+		0 1px 2px rgb(3 105 161 / 35%),
+		0 4px 10px -4px rgb(3 105 161 / 45%);
+
+	&:hover:not(:disabled),
+	&:focus:not(:disabled) {
+		background: var(--iminify-s800);
+		color: #fff;
+	}
+}
+
+.iminify-btn--secondary {
+	background: #fff;
+	color: var(--iminify-z800);
+	box-shadow:
+		inset 0 0 0 1px var(--iminify-z300),
+		0 1px 2px rgb(16 24 40 / 5%);
+
+	&:hover:not(:disabled) {
+		background: var(--iminify-z50);
+		color: var(--iminify-z900);
+	}
+}
+
+.iminify-btn--ghost {
+	background: transparent;
+	color: var(--iminify-z600);
+	padding: 0 12px;
+
+	&:hover:not(:disabled) {
+		background: var(--iminify-z100);
+		color: var(--iminify-z900);
+	}
+}
+
+.iminify-btn--danger {
+	color: var(--iminify-danger-fg);
+
+	&:hover:not(:disabled) {
+		background: var(--iminify-danger-bg);
+		color: #9f1239;
+	}
+}
+
+/* The yes of a confirm that stops or deletes something: red, so it never reads as the way on; greyed while busy, as every button is. */
+.iminify-btn--primary.iminify-btn--danger:not(:disabled) {
+	background: var(--iminify-danger-fg);
+	color: #fff;
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 14%),
+		0 1px 2px rgb(190 18 60 / 35%),
+		0 4px 10px -4px rgb(190 18 60 / 45%);
+
+	&:hover,
+	&:focus {
+		background: #9f1239;
+		color: #fff;
+	}
+}
+
+.iminify-btn--big {
+	min-height: 46px;
+	padding: 0 20px;
+	font-size: 14px;
+	border-radius: var(--iminify-radius-card);
+}
+
+.iminify-btn--small {
+	min-height: 32px;
+	padding: 0 12px;
+	font-size: 12px;
+	border-radius: var(--iminify-radius-small);
+}
+
+.iminify-btn--primary,
+.iminify-btn--secondary,
+.iminify-btn--ghost {
+	&:focus-visible {
+		box-shadow: var(--iminify-ring-focus);
+	}
+}
+
+.iminify-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin-top: 18px;
+}
+
+.iminify-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding-block: 4px;
+	padding-inline: 9px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.3;
+	white-space: nowrap;
+
+	.iminify-icon {
+		width: 14px;
+		height: 14px;
+	}
+}
+
+.iminify-chip__dot {
+	width: 7px;
+	height: 7px;
+	flex: none;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.iminify-chip--moving .iminify-chip__dot {
+	animation: iminify-pulse 1.6s ease-out infinite;
+}
+
+.iminify-chip--accent {
+	background: var(--iminify-s50);
+	color: var(--iminify-s700);
+	box-shadow: inset 0 0 0 1px var(--iminify-s100);
+}
+
+.iminify-chip--info {
+	background: var(--iminify-info-bg);
+	color: var(--iminify-info-fg);
+	box-shadow: inset 0 0 0 1px var(--iminify-info-line);
+}
+
+.iminify-chip--success {
+	background: var(--iminify-success-bg);
+	color: var(--iminify-success-fg);
+	box-shadow: inset 0 0 0 1px var(--iminify-success-line);
+}
+
+.iminify-chip--warning {
+	background: var(--iminify-warning-bg);
+	color: var(--iminify-warning-fg);
+	box-shadow: inset 0 0 0 1px #fef3c7;
+}
+
+.iminify-chip--danger {
+	background: var(--iminify-danger-bg);
+	color: var(--iminify-danger-fg);
+	box-shadow: inset 0 0 0 1px var(--iminify-danger-line);
+}
+
+.iminify-chip--neutral {
+	background: var(--iminify-z100);
+	color: var(--iminify-z700);
+	box-shadow: inset 0 0 0 1px var(--iminify-z200);
+}
+
+.iminify-callout {
+	display: flex;
+	gap: 10px;
+	padding: 12px 14px;
+	border-radius: var(--iminify-radius-control);
+	background: var(--iminify-warning-bg);
+	color: var(--iminify-warning-ink);
+	box-shadow: inset 0 0 0 1px var(--iminify-warning-line);
+	line-height: 1.5;
+
+	> .iminify-icon {
+		margin-top: 2px;
+		color: var(--iminify-warning-icon);
+	}
+
+	p {
+		margin: 0;
+		font-size: inherit;
+	}
+
+	a {
+		color: inherit;
+		font-weight: 650;
+	}
+}
+
+.iminify-callout__body {
+	display: grid;
+	flex: 1;
+	gap: 8px;
+	min-width: 0;
+}
+
+.iminify-callout--danger {
+	background: var(--iminify-danger-bg);
+	color: var(--iminify-danger-ink);
+	box-shadow: inset 0 0 0 1px var(--iminify-danger-line);
+
+	> .iminify-icon {
+		color: var(--iminify-danger-fg);
+	}
+}
+
+.iminify-callout--info {
+	background: var(--iminify-s50);
+	color: var(--iminify-s800);
+	box-shadow: inset 0 0 0 1px var(--iminify-s100);
+
+	> .iminify-icon {
+		color: var(--iminify-s600);
+	}
+}
+
+.iminify-callout--success {
+	background: var(--iminify-success-bg);
+	color: #065f46;
+	box-shadow: inset 0 0 0 1px var(--iminify-success-line);
+
+	> .iminify-icon {
+		color: var(--iminify-success-fg);
+	}
+}
+
+.iminify-confirm {
+	display: grid;
+	gap: 10px;
+	margin-top: 14px;
+	padding: 12px 14px;
+	border-radius: var(--iminify-radius-control);
+	background: var(--iminify-z50);
+	color: var(--iminify-z800);
+	box-shadow: inset 0 0 0 1px var(--iminify-z200);
+	animation: iminify-enter 0.2s ease-out both;
+
+	p {
+		margin: 0;
+	}
+
+	.iminify-actions {
+		margin-top: 0;
+	}
+}
+
+/* Only a yes costly to take back is drawn as a warning, the same press that draws its button red. */
+.iminify-confirm--danger {
+	background: var(--iminify-danger-bg);
+	color: var(--iminify-danger-ink);
+	box-shadow: inset 0 0 0 1px var(--iminify-danger-line);
+}
+
+.iminify-code {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	padding-block: 8px;
+	padding-inline: 12px 8px;
+	border-radius: var(--iminify-radius-small);
+	background: var(--iminify-z900);
+	color: #e2e8f0;
+
+	code {
+		flex: 1;
+		min-width: 0;
+		padding: 0;
+		background: none;
+		color: inherit;
+		font-size: 12px;
+		line-height: 1.4;
+		overflow-wrap: anywhere;
+	}
+
+	button {
+		flex: none;
+		padding: 5px 8px;
+		border: 0;
+		border-radius: 6px;
+		background: rgb(255 255 255 / 10%);
+		color: #fff;
+		font: inherit;
+		font-size: 11px;
+		font-weight: 600;
+		cursor: pointer;
+		transition: background-color var(--iminify-fast);
+
+		&:hover {
+			background: rgb(255 255 255 / 18%);
+		}
+
+		&:focus {
+			outline: 2px solid transparent;
+		}
+
+		&:focus-visible {
+			box-shadow: 0 0 0 2px var(--iminify-focus);
+		}
+	}
+}
+
+/* Lines to paste into a file: kept as they are, scrolled sideways rather than wrapped. */
+.iminify-code--block {
+	align-items: flex-start;
+
+	code {
+		white-space: pre;
+		overflow-x: auto;
+		overflow-wrap: normal;
+	}
+}
+
+.iminify-ui .iminify-code code {
+	padding: 0;
+	border-radius: 0;
+	background: none;
+}
+
+.iminify-spinner {
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	flex: none;
+	border: 2px solid currentColor;
+	border-inline-end-color: transparent;
+	border-radius: 50%;
+	animation: iminify-spin 0.7s linear infinite;
+}
+
+.iminify-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.iminify-ui,
+	.iminify-media,
+	.iminify-notice,
+	.iminify-toasts {
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.001ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.001ms !important;
+		}
+
+		/* A spinner says the page is working, so it turns, slowly. */
+		.iminify-spinner {
+			animation-duration: 1.6s !important;
+			animation-iteration-count: infinite !important;
+		}
+	}
+}
+
+/* A text field of the design's own, for a screen that needs one beside its buttons. The class twice outweighs core's `input[type="text"]`. */
+.iminify-input.iminify-input {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 36px;
+	margin: 0;
+	padding-block: 6px;
+	padding-inline: 11px;
+	border: 1px solid var(--iminify-z300);
+	border-radius: var(--iminify-radius-small);
+	background: #fff;
+	color: var(--iminify-z900);
+	font-size: 13px;
+	line-height: 1.5;
+	box-shadow: none;
+	transition: border-color var(--iminify-fast) var(--iminify-ease), box-shadow var(--iminify-fast) var(--iminify-ease);
+
+	&:focus {
+		border-color: var(--iminify-focus);
+		outline: 0;
+		box-shadow: 0 0 0 1px var(--iminify-focus);
+	}
+}
+
+.iminify-inline {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+
+	> .iminify-input.iminify-input {
+		flex: 1 1 200px;
+		width: auto;
+	}
+}
+
+/* Filters as a row of buttons, the one showing pressed. */
+.iminify-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0 0 14px;
+	padding: 0;
+	list-style: none;
+}
+
+/* A gap rather than a margin before its count, so the count keeps its side in a right-to-left admin. */
+.iminify-tab {
+	display: inline-flex;
+	gap: 6px;
+	align-items: baseline;
+	margin: 0;
+	padding-block: 5px;
+	padding-inline: 11px;
+	border: 1px solid var(--iminify-z200);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--iminify-z700);
+	font: inherit;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background var(--iminify-fast) var(--iminify-ease), color var(--iminify-fast) var(--iminify-ease);
+
+	&:hover {
+		background: var(--iminify-z50);
+		color: var(--iminify-z900);
+	}
+
+	&:focus-visible {
+		outline: 0;
+		box-shadow: var(--iminify-ring-focus);
+	}
+
+	&[aria-pressed="true"] {
+		border-color: var(--iminify-s200);
+		background: var(--iminify-s50);
+		color: var(--iminify-s700);
+	}
+}
+
+/* A list of files, one row each: its path, what it weighs, where it stands and what it can do. */
+.iminify-files {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border-top: 1px solid var(--iminify-z100);
+}
+
+.iminify-file {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 6px 14px;
+	align-items: center;
+	margin: 0;
+	padding-block: 12px;
+	border-bottom: 1px solid var(--iminify-z100);
+}
+
+.iminify-file__path {
+	min-width: 0;
+	color: var(--iminify-z900);
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.iminify-file__meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 12px;
+	align-items: center;
+	grid-column: 1;
+	color: var(--iminify-z500);
+	font-size: 12px;
+}
+
+.iminify-file__why {
+	grid-column: 1 / -1;
+	margin: 0;
+	color: var(--iminify-z600);
+	font-size: 12px;
+}
+
+.iminify-file__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	justify-content: flex-end;
+	grid-row: 1 / span 2;
+	grid-column: 2;
+}
+
+/* Inside a callout the confirm drops its own box, which the callout already draws. */
+.iminify-callout .iminify-confirm {
+	margin-top: 4px;
+	padding: 0;
+	background: none;
+	box-shadow: none;
+	color: inherit;
+}
+
+.iminify-file .iminify-confirm {
+	grid-column: 1 / -1;
+}
+
+/* Previous and next for a long list. */
+.iminify-pager {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	justify-content: space-between;
+	margin-top: 14px;
+	color: var(--iminify-z500);
+	font-size: 12px;
+}
+
+/* A row with nothing under its path, such as a chosen folder, keeps its actions beside the path. */
+.iminify-file--one .iminify-file__actions {
+	grid-row: 1;
+}
+
+/* An image's row: its picture, its name over its folder and what it weighs, then what it can do. */
+.iminify-file--image {
+	grid-template-columns: 44px minmax(0, 1fr) auto;
+
+	.iminify-file__path,
+	.iminify-file__meta {
+		grid-column: 2;
+	}
+
+	.iminify-file__actions {
+		grid-column: 3;
+	}
+
+	.iminify-file__why,
+	.iminify-confirm {
+		grid-column: 2 / -1;
+	}
+}
+
+.iminify-file__thumb {
+	display: grid;
+	place-items: center;
+	grid-row: 1 / span 2;
+	grid-column: 1;
+	align-self: start;
+	box-sizing: border-box;
+	width: 44px;
+	height: 44px;
+	border: 1px solid var(--iminify-z200);
+	border-radius: var(--iminify-radius-small);
+	background: var(--iminify-z50);
+	color: var(--iminify-z400);
+	object-fit: cover;
+}
+
+/* The folder is first in the markup, so the path reads whole, and drawn under the name, both at the line's start in either direction. */
+.iminify-file--image .iminify-file__path {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+}
+
+.iminify-file__name {
+	order: 1;
+}
+
+.iminify-file__dir {
+	order: 2;
+	color: var(--iminify-z500);
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.iminify-file__kind {
+	display: block;
+	color: var(--iminify-z500);
+	font-size: 12px;
+	font-weight: 400;
+}
+
+/* Below a list of chosen folders, the ones offered carry on as the same list. */
+.iminify-files + .iminify-files--offered {
+	border-top: 0;
+}
+
+.iminify-tab__count {
+	color: var(--iminify-z500);
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+}
+
+.iminify-tab[aria-pressed="true"] .iminify-tab__count {
+	color: inherit;
+}
+
+/* In a narrow column, an image's presses go under its name rather than squeeze it. */
+@container iminify-app (max-width: 600px) {
+	.iminify-file--image .iminify-file__actions {
+		grid-row: auto;
+		grid-column: 2 / -1;
+		justify-content: flex-start;
+	}
+}
+
+/* A select of the design's own, keeping core's arrow. The class twice outweighs core's `select`. */
+.iminify-select.iminify-select {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: none;
+	min-height: 36px;
+	margin: 0;
+	padding-inline-start: 11px;
+	border: 1px solid var(--iminify-z300);
+	border-radius: var(--iminify-radius-small);
+	color: var(--iminify-z900);
+	font-size: 13px;
+	line-height: 1.5;
+	box-shadow: none;
+	transition: border-color var(--iminify-fast) var(--iminify-ease), box-shadow var(--iminify-fast) var(--iminify-ease);
+
+	&:hover {
+		color: var(--iminify-z900);
+	}
+
+	&:focus {
+		border-color: var(--iminify-focus);
+		outline: 0;
+		box-shadow: 0 0 0 1px var(--iminify-focus);
+	}
+
+	+ .iminify-label {
+		display: block;
+		margin-top: 14px;
+	}
+}
+
+/* A quiet line under a panel's controls, such as what an action spends, with its icon. */
+.iminify-meta-line {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	margin: 18px 0 0;
+	color: var(--iminify-z600);
+	font-size: 12px;
+	line-height: 1.5;
+
+	.iminify-icon {
+		width: 15px;
+		height: 15px;
+		margin-top: 1px;
+		color: var(--iminify-z400);
+	}
+}
+
+/* A list to pick one from, each a whole-row button, the one showing marked. */
+.iminify-audits {
+	display: grid;
+	gap: 4px;
+	margin: 14px 0 0;
+	padding: 0;
+	list-style: none;
+
+	> li {
+		margin: 0;
+	}
+}
+
+.iminify-audits__item {
+	display: grid;
+	gap: 6px;
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0;
+	padding: 10px 12px;
+	border: 1px solid transparent;
+	border-radius: var(--iminify-radius-small);
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+	transition: background var(--iminify-fast) var(--iminify-ease), border-color var(--iminify-fast) var(--iminify-ease);
+
+	&:hover {
+		background: var(--iminify-z50);
+	}
+
+	&:focus-visible {
+		outline: 0;
+		box-shadow: var(--iminify-ring-focus);
+	}
+
+	&[aria-current="true"] {
+		border-color: var(--iminify-s200);
+		background: var(--iminify-s50);
+	}
+
+	&[aria-disabled="true"] {
+		cursor: progress;
+	}
+}
+
+.iminify-audits__page {
+	min-width: 0;
+	color: var(--iminify-z900);
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.iminify-audits__meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 10px;
+	align-items: center;
+	color: var(--iminify-z500);
+	font-size: 12px;
+
+	.iminify-spinner {
+		color: var(--iminify-s600);
+	}
+}
+
+/* An address under a panel's title, kept left to right. */
+.iminify-audit__address {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+	margin: 10px 0 0;
+	color: var(--iminify-z500);
+	font-size: 12px;
+
+	bdi {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+}
+
+/* Images a page showed, one row each: a thumbnail, what the image is, and what is worth fixing. */
+.iminify-shots {
+	margin: 16px 0 0;
+	padding: 0;
+	list-style: none;
+	border-top: 1px solid var(--iminify-z100);
+}
+
+.iminify-shot {
+	display: grid;
+	grid-template-columns: 56px minmax(0, 1fr);
+	gap: 14px;
+	align-items: start;
+	margin: 0;
+	padding-block: 16px;
+	border-bottom: 1px solid var(--iminify-z100);
+}
+
+.iminify-thumb {
+	display: grid;
+	place-items: center;
+	width: 56px;
+	height: 56px;
+	overflow: hidden;
+	border-radius: var(--iminify-radius-small);
+	background: var(--iminify-z100);
+	color: var(--iminify-z400);
+	box-shadow: inset 0 0 0 1px var(--iminify-z200);
+
+	img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.iminify-icon {
+		width: 22px;
+		height: 22px;
+	}
+}
+
+.iminify-shot__body {
+	display: grid;
+	gap: 6px;
+	min-width: 0;
+}
+
+.iminify-shot__name {
+	margin: 0;
+	color: var(--iminify-z900);
+	font-weight: 600;
+	overflow-wrap: anywhere;
+
+	a {
+		color: inherit;
+		text-decoration: none;
+
+		&:hover {
+			color: var(--iminify-s700);
+			text-decoration: underline;
+		}
+
+		&:focus {
+			border-radius: 4px;
+			outline: 2px solid transparent;
+			box-shadow: var(--iminify-ring-focus);
+		}
+	}
+}
+
+.iminify-shot__meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 12px;
+	align-items: center;
+	margin: 0;
+	color: var(--iminify-z500);
+	font-size: 12px;
+}
+
+/* What is worth fixing about an image, each with the fix. */
+.iminify-findings {
+	display: grid;
+	gap: 8px;
+	margin: 6px 0 0;
+	padding: 0;
+	list-style: none;
+
+	> li {
+		display: grid;
+		gap: 4px;
+		margin: 0;
+		padding: 10px 12px;
+		border-radius: var(--iminify-radius-small);
+		background: var(--iminify-z50);
+		box-shadow: inset 0 0 0 1px var(--iminify-z200);
+		color: var(--iminify-z700);
+		font-size: 13px;
+		line-height: 1.5;
+	}
+
+	p {
+		margin: 0;
+	}
+}
+
+.iminify-findings__what {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	color: var(--iminify-z900);
+
+	.iminify-icon {
+		width: 15px;
+		height: 15px;
+		color: var(--iminify-warning-icon);
+	}
+}
+
+.iminify-findings__fix {
+	display: flex;
+	gap: 6px;
+	align-items: flex-start;
+	color: var(--iminify-s800);
+	font-weight: 600;
+
+	.iminify-icon {
+		width: 15px;
+		height: 15px;
+		margin-top: 2px;
+		color: var(--iminify-s600);
+	}
+}
+
+/* What the plugin can do about a finding, under the words for its fix: aligned with them, past the arrow. */
+.iminify-findings__do {
+	margin: 0;
+	padding-inline-start: 21px;
+	color: var(--iminify-z700);
+
+	a {
+		font-weight: 600;
+	}
+}
+
+.iminify-findings > li > .iminify-actions {
+	padding-inline-start: 21px;
+}

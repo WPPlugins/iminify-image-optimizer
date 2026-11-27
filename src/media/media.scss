@@ -1,0 +1,339 @@
+/**
+ * The media library's column and attachment panel, in the design system's
+ * look: a status chip, a meter of what optimizing saved, each size's figures,
+ * the buttons and the confirm. Everything sits under `.iminify-media`, which
+ * takes the tokens, since these styles also load wherever the media modal can
+ * open, the post editor included.
+ */
+@use "../ui/tokens";
+@use "../ui/parts";
+
+.iminify-media {
+	@include tokens.root;
+
+	color: var(--iminify-z800);
+
+	p {
+		margin: 0 0 4px;
+	}
+
+	.iminify-status {
+		margin-bottom: 6px;
+	}
+
+	/* Another plugin's name can be long, and the column is narrow: the chip wraps inside it rather than run past it. */
+	.iminify-status-other .iminify-chip {
+		max-width: 100%;
+		box-sizing: border-box;
+		white-space: normal;
+	}
+
+	.iminify-detail {
+		color: var(--iminify-z600);
+		line-height: 1.5;
+	}
+
+	.iminify-refusal {
+		margin-bottom: 8px;
+		padding: 8px 10px;
+		border-radius: var(--iminify-radius-small);
+		background: var(--iminify-danger-bg);
+		color: var(--iminify-danger-ink);
+		box-shadow: inset 0 0 0 1px var(--iminify-danger-line);
+		font-weight: 600;
+	}
+
+	.iminify-saving {
+		display: grid;
+		gap: 4px;
+		margin: 2px 0 6px;
+
+		.iminify-detail {
+			margin: 0;
+		}
+	}
+
+	.iminify-saving__bar {
+		display: block;
+		max-width: 180px;
+		height: 6px;
+		overflow: hidden;
+		border-radius: 999px;
+		background: var(--iminify-z100);
+
+		i {
+			display: block;
+			height: 100%;
+			border-radius: 999px;
+			background: linear-gradient(90deg, var(--iminify-s400), var(--iminify-s600));
+		}
+	}
+
+	.iminify-actions-label {
+		margin-top: 12px;
+		font-size: 11px;
+		font-weight: 650;
+		text-transform: uppercase;
+		letter-spacing: var(--iminify-track-wide, 0.07em);
+		color: var(--iminify-z500);
+	}
+
+	.iminify-actions {
+		gap: 6px;
+		margin: 4px 0 8px;
+	}
+
+	.iminify-btn.is-busy {
+		opacity: 0.6;
+		cursor: progress;
+	}
+
+	.iminify-confirm {
+		margin: 8px 0;
+		font-size: 13px;
+
+		.iminify-actions {
+			margin: 0;
+		}
+	}
+}
+
+/* The media modal's attachment fields set every table part to display: block, which would give each row its own columns. */
+.iminify-media .iminify-sizes {
+	border-collapse: collapse;
+	display: table;
+	margin: 10px 0;
+	table-layout: auto;
+	width: 100%;
+
+	thead {
+		display: table-header-group;
+	}
+
+	tbody {
+		display: table-row-group;
+	}
+
+	tr {
+		display: table-row;
+	}
+
+	th,
+	td {
+		border-bottom: 1px solid var(--iminify-z100);
+		display: table-cell;
+		font-size: 12px;
+		font-weight: 400;
+		overflow-wrap: break-word;
+		padding: 6px 8px 6px 0;
+		padding-inline: 0 8px;
+		text-align: start;
+		vertical-align: top;
+		color: var(--iminify-z700);
+	}
+
+	thead th {
+		font-size: 11px;
+		font-weight: 650;
+		text-transform: uppercase;
+		letter-spacing: var(--iminify-track-wide, 0.07em);
+		color: var(--iminify-z500);
+	}
+
+	/* A size's dimensions stay on one line. */
+	tbody th {
+		color: var(--iminify-z900);
+		font-weight: 600;
+
+		small {
+			color: var(--iminify-z500);
+			font-weight: 400;
+			white-space: nowrap;
+		}
+	}
+
+	tbody tr:last-child > * {
+		border-bottom: 0;
+	}
+}
+
+/* A sideways scroll for the narrowest sidebars, where even the sizes' words don't fit. */
+.iminify-sizes-scroll {
+	overflow-x: auto;
+}
+
+/* The media modal's sidebar gives a field 65% of its width beside its label and cuts off what runs past it, so the panel takes the whole width under its label. */
+.compat-item .compat-field-iminify {
+	.label {
+		float: none;
+		min-width: 0;
+		margin: 0 0 4px;
+		text-align: start;
+
+		span {
+			float: none;
+			text-align: start;
+		}
+	}
+
+	.field {
+		float: none;
+		width: auto;
+	}
+}
+
+/* A row action's confirm and refusal, under the row's actions. */
+.iminify-row-place {
+	max-width: 32em;
+
+	&:empty {
+		display: none;
+	}
+
+	.iminify-confirm,
+	.iminify-refusal {
+		margin: 8px 0 4px;
+	}
+}
+
+.column-iminify {
+	width: 16em;
+}
+
+/* The compare, drawn over the media modal (z-index 160000) and over the whole edit screen. */
+.iminify-compare {
+	position: fixed;
+	inset: 0;
+	z-index: 170000;
+	display: grid;
+	place-items: center;
+	padding: 24px 16px;
+	background: rgb(15 23 42 / 0.6);
+}
+
+.iminify-compare__box {
+	display: grid;
+	gap: 12px;
+	width: min(960px, 100%);
+	max-height: 100%;
+	box-sizing: border-box;
+	overflow: auto;
+	padding: 16px 20px 20px;
+	border-radius: var(--iminify-radius-panel);
+	background: #fff;
+	box-shadow: var(--iminify-shadow-float);
+	animation: iminify-compare-in var(--iminify-fast) var(--iminify-ease);
+
+	&:focus {
+		outline: none;
+	}
+}
+
+.iminify-compare__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.iminify-compare__title {
+	margin: 0;
+	color: var(--iminify-z900);
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.iminify-compare__formats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+
+	&[hidden] {
+		display: none;
+	}
+
+	[aria-pressed="true"] {
+		border-color: var(--iminify-s500);
+		background: var(--iminify-s50);
+		color: var(--iminify-s800);
+	}
+}
+
+.iminify-compare__figure {
+	display: grid;
+	gap: 8px;
+	width: 100%;
+	margin-inline: auto;
+}
+
+.iminify-compare__stage {
+	position: relative;
+	overflow: hidden;
+	border-radius: var(--iminify-radius-card);
+	background: repeating-conic-gradient(var(--iminify-z100) 0% 25%, #fff 0% 50%) 50% / 20px 20px;
+	cursor: ew-resize;
+	touch-action: none;
+	user-select: none;
+
+	img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		pointer-events: none;
+	}
+}
+
+.iminify-compare__before {
+	position: absolute;
+	inset: 0;
+}
+
+.iminify-compare__handle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 2px;
+	margin-inline-start: -1px;
+	background: #fff;
+	box-shadow: 0 0 0 1px rgb(15 23 42 / 0.35);
+
+	&::after {
+		content: "";
+		position: absolute;
+		top: 50%;
+		inset-inline: -13px;
+		height: 28px;
+		margin-top: -14px;
+		border-radius: 50%;
+		background: #fff;
+		box-shadow: var(--iminify-shadow-float), inset 0 0 0 2px var(--iminify-s500);
+	}
+
+	&:focus-visible {
+		outline: none;
+
+		&::after {
+			box-shadow: 0 0 0 3px var(--iminify-focus), inset 0 0 0 2px var(--iminify-s500);
+		}
+	}
+}
+
+.iminify-compare__tags {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.iminify-compare__tag {
+	color: var(--iminify-z700);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+@keyframes iminify-compare-in {
+	from {
+		opacity: 0;
+	}
+}
